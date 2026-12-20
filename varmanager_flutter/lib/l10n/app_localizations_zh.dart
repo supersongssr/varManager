@@ -750,6 +750,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get presenceNoneLabel => '无';
 
   @override
+  String get hiddenFilterLabel => '隐藏';
+
+  @override
+  String get favFilterLabel => '收藏';
+
+  @override
+  String get sceneHiddenLabel => '含隐藏';
+
+  @override
+  String get sceneNotHiddenLabel => '未隐藏';
+
+  @override
+  String get sceneFavLabel => '已收藏';
+
+  @override
+  String get sceneNotFavLabel => '未收藏';
+
+  @override
   String get compactModeHint => '窗口过小，放大窗口以显示预览面板。';
 
   @override

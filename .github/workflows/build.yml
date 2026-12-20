@@ -2,9 +2,9 @@ name: varManager CI
 
 on:
   push:
-    branches: ["master"]
+    branches: ["my", "master"]
   pull_request:
-    branches: ["master"]
+    branches: ["my", "master"]
   workflow_dispatch:
 
 permissions:

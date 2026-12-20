@@ -74,6 +74,8 @@ pub(crate) struct VarsQuery {
     has_texture: Option<bool>,
     has_sub_scene: Option<bool>,
     has_appearance: Option<bool>,
+    scene_hidden: Option<String>,
+    scene_fav: Option<String>,
     sort: Option<String>,
     order: Option<String>,
 }
@@ -1182,6 +1184,32 @@ pub async fn list_vars(
             "COALESCE(v.appearance, 0) {} 0",
             if value { ">" } else { "=" }
         ));
+    }
+    if let Some(scene_hidden) = query.scene_hidden.as_deref().map(str::to_lowercase) {
+        match scene_hidden.as_str() {
+            "true" | "1" | "yes" => conditions.push(
+                "EXISTS (SELECT 1 FROM HideFav hf WHERE hf.varName = v.varName AND hf.hide = 1)"
+                    .to_string(),
+            ),
+            "false" | "0" | "no" => conditions.push(
+                "NOT EXISTS (SELECT 1 FROM HideFav hf WHERE hf.varName = v.varName AND hf.hide = 1)"
+                    .to_string(),
+            ),
+            _ => {}
+        }
+    }
+    if let Some(scene_fav) = query.scene_fav.as_deref().map(str::to_lowercase) {
+        match scene_fav.as_str() {
+            "true" | "1" | "yes" => conditions.push(
+                "EXISTS (SELECT 1 FROM HideFav hfv WHERE hfv.varName = v.varName AND hfv.fav = 1)"
+                    .to_string(),
+            ),
+            "false" | "0" | "no" => conditions.push(
+                "NOT EXISTS (SELECT 1 FROM HideFav hfv WHERE hfv.varName = v.varName AND hfv.fav = 1)"
+                    .to_string(),
+            ),
+            _ => {}
+        }
     }
 
     let where_clause = if conditions.is_empty() {

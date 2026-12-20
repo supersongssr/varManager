@@ -588,6 +588,22 @@ class _HomePageState extends ConsumerState<HomePage> {
                     _presenceFilter(l10n.categoryAppearance, query.hasAppearance,
                         (value) => _updateQuery((state) =>
                             state.copyWith(page: 1, hasAppearance: value))),
+                    _triStateFilter(
+                      label: l10n.presenceFilterLabel(l10n.hiddenFilterLabel),
+                      value: query.sceneHidden,
+                      trueLabel: l10n.sceneHiddenLabel,
+                      falseLabel: l10n.sceneNotHiddenLabel,
+                      onChanged: (value) => _updateQuery(
+                          (state) => state.copyWith(page: 1, sceneHidden: value)),
+                    ),
+                    _triStateFilter(
+                      label: l10n.presenceFilterLabel(l10n.favFilterLabel),
+                      value: query.sceneFav,
+                      trueLabel: l10n.sceneFavLabel,
+                      falseLabel: l10n.sceneNotFavLabel,
+                      onChanged: (value) => _updateQuery(
+                          (state) => state.copyWith(page: 1, sceneFav: value)),
+                    ),
                   ],
                 ),
               ),
@@ -1743,19 +1759,36 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget _presenceFilter(
       String label, String value, ValueChanged<String> onChanged) {
     final l10n = context.l10n;
+    return _triStateFilter(
+      label: l10n.presenceFilterLabel(label),
+      value: value,
+      trueLabel: l10n.presenceHasLabel,
+      falseLabel: l10n.presenceNoneLabel,
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _triStateFilter({
+    required String label,
+    required String value,
+    required String trueLabel,
+    required String falseLabel,
+    required ValueChanged<String> onChanged,
+  }) {
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          l10n.presenceFilterLabel(label),
+          label,
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
         ),
         DropdownButton<String>(
           value: value,
           items: [
             DropdownMenuItem(value: 'all', child: Text(l10n.presenceAllLabel)),
-            DropdownMenuItem(value: 'true', child: Text(l10n.presenceHasLabel)),
-            DropdownMenuItem(value: 'false', child: Text(l10n.presenceNoneLabel)),
+            DropdownMenuItem(value: 'true', child: Text(trueLabel)),
+            DropdownMenuItem(value: 'false', child: Text(falseLabel)),
           ],
           onChanged: (next) {
             if (next == null) return;

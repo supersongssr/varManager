@@ -765,6 +765,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presenceNoneLabel => 'None';
 
   @override
+  String get hiddenFilterLabel => 'Hidden';
+
+  @override
+  String get favFilterLabel => 'Fav';
+
+  @override
+  String get sceneHiddenLabel => 'Has hidden';
+
+  @override
+  String get sceneNotHiddenLabel => 'No hidden';
+
+  @override
+  String get sceneFavLabel => 'Favorited';
+
+  @override
+  String get sceneNotFavLabel => 'Not favorited';
+
+  @override
   String get compactModeHint =>
       'Window too small. Enlarge window to show preview panel.';
 

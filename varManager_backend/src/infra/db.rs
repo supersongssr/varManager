@@ -199,6 +199,8 @@ pub async fn ensure_schema(pool: &SqlitePool) -> Result<(), String> {
         "CREATE INDEX IF NOT EXISTS idx_dependencies_varName ON dependencies(varName)",
         "CREATE INDEX IF NOT EXISTS idx_dependencies_dependency ON dependencies(dependency)",
         "CREATE INDEX IF NOT EXISTS idx_savedepens_dependency ON savedepens(dependency)",
+        "CREATE INDEX IF NOT EXISTS idx_hidefav_varName_hide ON HideFav(varName, hide)",
+        "CREATE INDEX IF NOT EXISTS idx_hidefav_varName_fav ON HideFav(varName, fav)",
         "CREATE INDEX IF NOT EXISTS idx_image_cache_last_accessed ON image_cache_entries(last_accessed)",
         "CREATE INDEX IF NOT EXISTS idx_downloads_status ON downloads(status)",
         "CREATE INDEX IF NOT EXISTS idx_downloads_created_at ON downloads(created_at)",

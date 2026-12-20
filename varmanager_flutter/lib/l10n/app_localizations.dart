@@ -1507,6 +1507,42 @@ abstract class AppLocalizations {
   /// **'None'**
   String get presenceNoneLabel;
 
+  /// No description provided for @hiddenFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hiddenFilterLabel;
+
+  /// No description provided for @favFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fav'**
+  String get favFilterLabel;
+
+  /// No description provided for @sceneHiddenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Has hidden'**
+  String get sceneHiddenLabel;
+
+  /// No description provided for @sceneNotHiddenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'No hidden'**
+  String get sceneNotHiddenLabel;
+
+  /// No description provided for @sceneFavLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorited'**
+  String get sceneFavLabel;
+
+  /// No description provided for @sceneNotFavLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not favorited'**
+  String get sceneNotFavLabel;
+
   /// No description provided for @compactModeHint.
   ///
   /// In en, this message translates to:
