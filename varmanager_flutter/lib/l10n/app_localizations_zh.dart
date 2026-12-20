@@ -1547,6 +1547,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sceneActionsTitle => '场景操作';
 
   @override
+  String get sceneFilterAllLabel => '全部';
+
+  @override
+  String get sceneHasFavLabel => '含收藏';
+
+  @override
+  String get sceneHasHiddenLabel => '含隐藏';
+
+  @override
+  String get sceneNotHiddenLabel => '未隐藏';
+
+  @override
   String get loadSceneLabel => '加载场景';
 
   @override

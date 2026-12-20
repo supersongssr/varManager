@@ -465,6 +465,42 @@ class _HomePageState extends ConsumerState<HomePage> {
                         );
                       },
                     ),
+                    Text('${l10n.columnHide}:'),
+                    DropdownButton<String>(
+                      value: query.sceneHide,
+                      items: [
+                        DropdownMenuItem(
+                            value: 'all', child: Text(l10n.sceneFilterAllLabel)),
+                        DropdownMenuItem(
+                            value: 'not_hidden',
+                            child: Text(l10n.sceneNotHiddenLabel)),
+                        DropdownMenuItem(
+                            value: 'hidden',
+                            child: Text(l10n.sceneHasHiddenLabel)),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        _updateQuery(
+                          (state) => state.copyWith(page: 1, sceneHide: value),
+                        );
+                      },
+                    ),
+                    Text('${l10n.columnFav}:'),
+                    DropdownButton<String>(
+                      value: query.sceneFav,
+                      items: [
+                        DropdownMenuItem(
+                            value: 'all', child: Text(l10n.sceneFilterAllLabel)),
+                        DropdownMenuItem(
+                            value: 'fav', child: Text(l10n.sceneHasFavLabel)),
+                      ],
+                      onChanged: (value) {
+                        if (value == null) return;
+                        _updateQuery(
+                          (state) => state.copyWith(page: 1, sceneFav: value),
+                        );
+                      },
+                    ),
                     SizedBox(
                       width: 140,
                       child: TextField(

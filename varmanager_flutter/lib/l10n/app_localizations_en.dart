@@ -1578,6 +1578,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sceneActionsTitle => 'Scene Actions';
 
   @override
+  String get sceneFilterAllLabel => 'All';
+
+  @override
+  String get sceneHasFavLabel => 'Has fav';
+
+  @override
+  String get sceneHasHiddenLabel => 'Has hidden';
+
+  @override
+  String get sceneNotHiddenLabel => 'Not hidden';
+
+  @override
   String get loadSceneLabel => 'Load Scene';
 
   @override

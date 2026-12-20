@@ -73,6 +73,8 @@ pub(crate) struct VarsQuery {
     has_texture: Option<bool>,
     has_sub_scene: Option<bool>,
     has_appearance: Option<bool>,
+    scene_hide: Option<String>,
+    scene_fav: Option<String>,
     sort: Option<String>,
     order: Option<String>,
 }
@@ -1021,6 +1023,54 @@ async fn query_creator_stats(
     Ok(map)
 }
 
+/// Builds the SQL fragment and WHERE conditions for the optional scene
+/// hide/fav package filters used by the home page.
+///
+/// * `scene_hide` = `"not_hidden"` keeps only packages without hidden scenes
+///   (packages without any scene marks are kept); `"hidden"` keeps only
+///   packages with at least one hidden scene.
+/// * `scene_fav` = `"fav"` keeps only packages with at least one favorited
+///   scene.
+///
+/// Returns `(join_sql, conditions)`; `join_sql` is empty when the filters are
+/// unused so the extra aggregation join is skipped entirely.
+fn scene_flag_filter_parts(
+    scene_hide: Option<&str>,
+    scene_fav: Option<&str>,
+) -> (Option<String>, Vec<String>) {
+    let mut conditions = Vec::new();
+    let mut active = false;
+
+    match scene_hide.map(str::trim).filter(|value| !value.is_empty()) {
+        Some("not_hidden") => {
+            conditions.push("COALESCE(hf.hideCnt, 0) = 0".to_string());
+            active = true;
+        }
+        Some("hidden") => {
+            conditions.push("COALESCE(hf.hideCnt, 0) > 0".to_string());
+            active = true;
+        }
+        _ => {}
+    }
+
+    if scene_fav.map(str::trim).filter(|value| !value.is_empty()) == Some("fav") {
+        conditions.push("COALESCE(hf.favCnt, 0) > 0".to_string());
+        active = true;
+    }
+
+    let join = active.then(|| {
+        " LEFT JOIN (SELECT s.varName AS varName, \
+         SUM(CASE WHEN COALESCE(h.hide, 0) = 1 THEN 1 ELSE 0 END) AS hideCnt, \
+         SUM(CASE WHEN COALESCE(h.fav, 0) = 1 THEN 1 ELSE 0 END) AS favCnt \
+         FROM scenes s \
+         LEFT JOIN HideFav h ON h.varName = s.varName AND h.scenePath = s.scenePath \
+         GROUP BY s.varName) hf ON hf.varName = v.varName "
+            .to_string()
+    });
+
+    (join, conditions)
+}
+
 pub async fn list_vars(
     State(state): State<AppState>,
     Query(query): Query<VarsQuery>,
@@ -1201,6 +1251,12 @@ pub async fn list_vars(
             if value { ">" } else { "=" }
         ));
     }
+    let (scene_flag_join, scene_flag_conditions) = scene_flag_filter_parts(
+        query.scene_hide.as_deref(),
+        query.scene_fav.as_deref(),
+    );
+    conditions.extend(scene_flag_conditions);
+    let scene_flag_join = scene_flag_join.unwrap_or_default();
 
     let where_clause = if conditions.is_empty() {
         "".to_string()
@@ -1225,8 +1281,8 @@ pub async fn list_vars(
     };
 
     let count_sql = format!(
-        "SELECT COUNT(1) FROM vars v LEFT JOIN installStatus i ON v.varName = i.varName {}",
-        where_clause
+        "SELECT COUNT(1) FROM vars v LEFT JOIN installStatus i ON v.varName = i.varName {} {}",
+        scene_flag_join, where_clause
     );
     let mut count_query = sqlx::query_scalar::<_, i64>(&count_sql);
     for param in &params {
@@ -1246,10 +1302,10 @@ pub async fn list_vars(
                 COALESCE(i.installed, 0), COALESCE(i.disabled, 0)
          FROM vars v
          LEFT JOIN installStatus i ON v.varName = i.varName
-         {}
+         {}{}
          ORDER BY {} {}
          LIMIT ? OFFSET ?",
-        where_clause, sort_col, order_sql
+        scene_flag_join, where_clause, sort_col, order_sql
     );
     let mut list_query = sqlx::query(&sql);
     for param in &params {
@@ -2871,5 +2927,43 @@ mod tests {
         let path = safe_join(StdPath::new("C:\\VaM"), "Saves/scene/Foo.jpg").unwrap();
 
         assert_eq!(path, PathBuf::from("C:\\VaM\\Saves\\scene\\Foo.jpg"));
+    }
+
+    #[test]
+    fn scene_flag_filter_disabled_by_default() {
+        let (join, conditions) = scene_flag_filter_parts(None, None);
+        assert!(join.is_none());
+        assert!(conditions.is_empty());
+
+        let (join, conditions) = scene_flag_filter_parts(Some("all"), Some("all"));
+        assert!(join.is_none());
+        assert!(conditions.is_empty());
+    }
+
+    #[test]
+    fn scene_flag_filter_not_hidden_and_fav() {
+        let (join, conditions) = scene_flag_filter_parts(Some("not_hidden"), Some("fav"));
+        assert!(join.is_some());
+        assert_eq!(conditions.len(), 2);
+        assert!(conditions[0].contains("hf.hideCnt, 0) = 0"));
+        assert!(conditions[1].contains("hf.favCnt, 0) > 0"));
+        let join = join.unwrap();
+        assert!(join.contains("LEFT JOIN (SELECT s.varName"));
+        assert!(join.contains("GROUP BY s.varName) hf ON hf.varName = v.varName"));
+    }
+
+    #[test]
+    fn scene_flag_filter_hidden_only() {
+        let (join, conditions) = scene_flag_filter_parts(Some("hidden"), None);
+        assert!(join.is_some());
+        assert_eq!(conditions.len(), 1);
+        assert!(conditions[0].contains("hf.hideCnt, 0) > 0"));
+    }
+
+    #[test]
+    fn scene_flag_filter_ignores_unknown_values() {
+        let (join, conditions) = scene_flag_filter_parts(Some("weird"), Some("maybe"));
+        assert!(join.is_none());
+        assert!(conditions.is_empty());
     }
 }

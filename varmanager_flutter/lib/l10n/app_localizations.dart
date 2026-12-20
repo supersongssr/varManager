@@ -2934,6 +2934,30 @@ abstract class AppLocalizations {
   /// **'Scene Actions'**
   String get sceneActionsTitle;
 
+  /// No description provided for @sceneFilterAllLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get sceneFilterAllLabel;
+
+  /// No description provided for @sceneHasFavLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Has fav'**
+  String get sceneHasFavLabel;
+
+  /// No description provided for @sceneHasHiddenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Has hidden'**
+  String get sceneHasHiddenLabel;
+
+  /// No description provided for @sceneNotHiddenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not hidden'**
+  String get sceneNotHiddenLabel;
+
   /// No description provided for @loadSceneLabel.
   ///
   /// In en, this message translates to:

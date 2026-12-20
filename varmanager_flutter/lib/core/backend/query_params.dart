@@ -25,6 +25,8 @@ class VarsQueryParams {
     this.hasTexture = 'all',
     this.hasSubScene = 'all',
     this.hasAppearance = 'all',
+    this.sceneHide = 'all',
+    this.sceneFav = 'all',
     this.sort = 'meta_date',
     this.order = 'desc',
   });
@@ -54,6 +56,8 @@ class VarsQueryParams {
   final String hasTexture;
   final String hasSubScene;
   final String hasAppearance;
+  final String sceneHide;
+  final String sceneFav;
   final String sort;
   final String order;
 
@@ -133,6 +137,12 @@ class VarsQueryParams {
     if (hasAppearance != 'all') {
       query['has_appearance'] = hasAppearance;
     }
+    if (sceneHide != 'all') {
+      query['scene_hide'] = sceneHide;
+    }
+    if (sceneFav != 'all') {
+      query['scene_fav'] = sceneFav;
+    }
     return query;
   }
 
@@ -162,6 +172,8 @@ class VarsQueryParams {
     String? hasTexture,
     String? hasSubScene,
     String? hasAppearance,
+    String? sceneHide,
+    String? sceneFav,
     String? sort,
     String? order,
   }) {
@@ -191,6 +203,8 @@ class VarsQueryParams {
       hasTexture: hasTexture ?? this.hasTexture,
       hasSubScene: hasSubScene ?? this.hasSubScene,
       hasAppearance: hasAppearance ?? this.hasAppearance,
+      sceneHide: sceneHide ?? this.sceneHide,
+      sceneFav: sceneFav ?? this.sceneFav,
       sort: sort ?? this.sort,
       order: order ?? this.order,
     );
