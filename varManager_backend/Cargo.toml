@@ -1,6 +1,6 @@
 [package]
 name = "varManager_backend"
-version = "2.0.4"
+version = "2.0.5"
 edition = "2021"
 
 [dependencies]
@@ -24,6 +24,13 @@ hex = "0.4"
 dashmap = "6"
 thiserror = "2"
 sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite"] }
+http-downloader = { version = "0.3", features = ["status-tracker", "speed-limiter", "speed-tracker", "breakpoint-resume", "tracing", "bson-file-archiver"] }
+percent-encoding = "2"
+url = "2"
+scraper = "0.25"
+headers = "0.3"
+
+[target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Storage_FileSystem",
@@ -31,11 +38,6 @@ windows = { version = "0.62", features = [
     "Win32_System_SystemServices",
     "Win32_System_IO",
 ] }
-http-downloader = { version = "0.3", features = ["status-tracker", "speed-limiter", "speed-tracker", "breakpoint-resume", "tracing", "bson-file-archiver"] }
-percent-encoding = "2"
-url = "2"
-scraper = "0.25"
-headers = "0.3"
 
 [profile.release]
 opt-level = 3

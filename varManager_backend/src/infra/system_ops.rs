@@ -98,6 +98,7 @@ fn resolve_relative(root: &Path, path: &str) -> PathBuf {
     }
 }
 
+#[cfg(windows)]
 fn is_cmd_script(path: &Path) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())
